@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { computeFlames, validateName, markShared, RESULT_KEYS } from './flames'
+import { computeFlames, validateName, markShared, RESULT_KEYS, survivorForCount, countPossibilities } from './flames'
 
 describe('FLAMES algorithm', () => {
   const pairs = {
@@ -82,5 +82,88 @@ describe('markShared', () => {
   it('marks a letter as common only once per available occurrence', () => {
     const marks = markShared('anna', 'nina')
     expect(marks.filter((m) => m.common).length).toBe(3)
+  })
+})
+
+describe('result possibilities', () => {
+  const pairs = {
+    friends: ['Sara', 'Ari'],
+    love: ['Alina', 'Celeste'],
+    affection: ['Alice', 'Bob'],
+    marriage: ['Leo', 'Ana'],
+    enemies: ['John', 'Jane'],
+    siblings: ['Lia', 'Lila'],
+  }
+
+  it('survivorForCount agrees with computeFlames for every test pair', () => {
+    for (const [a, b] of Object.values(pairs)) {
+      const { total, result } = computeFlames(a, b)
+      expect(survivorForCount(total)).toBe(result)
+    }
+  })
+
+  it('countPossibilities always includes the actual total as a way', () => {
+    for (const [a, b] of Object.values(pairs)) {
+      const { total, possibilities } = computeFlames(a, b)
+      expect(possibilities.ways).toBeGreaterThanOrEqual(1)
+      expect(possibilities.counts).toContain(total)
+      expect(possibilities.ways).toBe(possibilities.counts.length)
+    }
+  })
+
+  it('every counted way actually lands on the result', () => {
+    const { result, possibilities } = computeFlames('Sara', 'Ari')
+    for (const n of possibilities.counts) {
+      expect(survivorForCount(n)).toBe(result)
+    }
+  })
+
+  it('enemies pair (total 4) has exactly two possible counts: 2 and 4', () => {
+    const { total, possibilities } = computeFlames('John', 'Jane')
+    expect(total).toBe(4)
+    expect(possibilities).toEqual({ ways: 2, counts: [2, 4] })
+    expect(countPossibilities(4, 'E')).toEqual({ ways: 2, counts: [2, 4] })
+  })
+
+  it('friends pair (total 3) has exactly one way: the count itself', () => {
+    const { total, possibilities } = computeFlames('Sara', 'Ari')
+    expect(total).toBe(3)
+    expect(possibilities).toEqual({ ways: 1, counts: [3] })
+    expect(countPossibilities(3, 'F')).toEqual({ ways: 1, counts: [3] })
+  })
+
+  it('handles identical names (total 0) as a single way', () => {
+    const { total, result, possibilities } = computeFlames('lia', 'lia')
+    expect(total).toBe(0)
+    expect(survivorForCount(0)).toBe(result)
+    expect(possibilities.ways).toBe(1)
+    expect(possibilities.counts).toEqual([0])
+    expect(countPossibilities(0, 'A').ways).toBe(1)
+  })
+
+  it('manual check: counts 1..30 map survivors consistently', () => {
+    const expected = {
+      F: [3, 5, 14, 16, 18, 21, 23],
+      L: [10, 19],
+      A: [8, 12, 13, 17, 28, 30],
+      M: [6, 11, 15, 26],
+      E: [2, 4, 7, 9, 20, 22, 24, 25],
+      S: [1, 27, 29],
+    }
+    for (const [letter, counts] of Object.entries(expected)) {
+      for (const n of counts) {
+        expect(survivorForCount(n)).toBe(letter)
+      }
+    }
+  })
+
+  it('countPossibilities matches a brute-force recount up to the total', () => {
+    const { total, result, possibilities } = computeFlames('Alina', 'Celeste')
+    const brute = []
+    for (let n = 1; n <= total; n++) {
+      if (survivorForCount(n) === result) brute.push(n)
+    }
+    expect(possibilities.counts).toEqual(brute)
+    expect(possibilities.ways).toBe(brute.length)
   })
 })

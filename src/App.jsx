@@ -6,6 +6,7 @@ import Background from './components/layout/Background.jsx'
 import Hero from './components/hero/Hero.jsx'
 import CalculationAnimation from './components/animation/CalculationAnimation.jsx'
 import ResultCard from './components/result/ResultCard.jsx'
+import ResultPossibility from './components/result/ResultPossibility.jsx'
 import ResultModal from './components/result/ResultModal.jsx'
 import HistoryPanel from './components/history/HistoryPanel.jsx'
 import ShareModal from './components/ui/ShareModal.jsx'
@@ -223,6 +224,7 @@ export default function App() {
               copied={copied}
               onRecalculate={handleRecalculate}
             />
+            <ResultPossibility result={result} />
           </div>
         )}
 

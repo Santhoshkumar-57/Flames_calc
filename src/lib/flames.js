@@ -107,7 +107,45 @@ export function computeFlames(nameA, nameB) {
     sharedA: markShared(a, b),
     sharedB: markShared(b, a),
     rounds,
+    possibilities: countPossibilities(total, result),
   }
+}
+
+/**
+ * Survivor letter for a given step count, using the exact same
+ * elimination loop as `computeFlames` (including JS modulo semantics,
+ * so total = 0 reproduces the identical trace).
+ * @param {number} total
+ * @returns {string}
+ */
+export function survivorForCount(total) {
+  const remaining = [...FLAMES_LETTERS]
+  let idx = 0
+  while (remaining.length > 1) {
+    idx = (idx + total - 1) % remaining.length
+    remaining.splice(idx, 1)
+    if (idx >= remaining.length) idx = 0
+  }
+  return remaining[0]
+}
+
+/**
+ * Count how many step counts (from 1 up to the actual `total`, plus the
+ * actual total itself when it is 0) would land on the same `result` letter.
+ * @param {number} total
+ * @param {string} result
+ * @returns {{ ways: number, counts: number[] }}
+ */
+export function countPossibilities(total, result) {
+  const counts = []
+  const high = Math.max(1, total)
+  for (let n = 1; n <= high; n++) {
+    if (survivorForCount(n) === result) counts.push(n)
+  }
+  if (total <= 0 && !counts.includes(0) && survivorForCount(0) === result) {
+    counts.unshift(0)
+  }
+  return { ways: counts.length, counts }
 }
 
 /**

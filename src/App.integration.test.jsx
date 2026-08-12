@@ -68,4 +68,11 @@ describe('full app FLAMES flow', () => {
     fireEvent.click(screen.getByRole('button', { name: /close result/i }))
     expect(JSON.parse(window.localStorage.getItem('flames-history'))).toHaveLength(1)
   })
+
+  it('shows the result possibility card with the ways count', async () => {
+    await runReading('Sara', 'Ari')
+    expect(screen.getByText(/possible ways to get this result/i)).toBeInTheDocument()
+    expect(screen.getByText(/the path this calculation took/i)).toBeInTheDocument()
+    expect(screen.getByText(/landing counts/i)).toBeInTheDocument()
+  })
 })
