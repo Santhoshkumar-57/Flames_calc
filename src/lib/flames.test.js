@@ -111,6 +111,16 @@ describe('result possibilities', () => {
     }
   })
 
+  it('percentage is mathematically derived as ways / max(1, total)', () => {
+    for (const [a, b] of Object.values(pairs)) {
+      const { total, possibilities } = computeFlames(a, b)
+      const expected = Math.round((possibilities.ways / Math.max(1, total)) * 100)
+      expect(possibilities.percentage).toBe(expected)
+      expect(possibilities.percentage).toBeGreaterThanOrEqual(1)
+      expect(possibilities.percentage).toBeLessThanOrEqual(100)
+    }
+  })
+
   it('every counted way actually lands on the result', () => {
     const { result, possibilities } = computeFlames('Sara', 'Ari')
     for (const n of possibilities.counts) {
@@ -118,27 +128,28 @@ describe('result possibilities', () => {
     }
   })
 
-  it('enemies pair (total 4) has exactly two possible counts: 2 and 4', () => {
+  it('enemies pair (total 4) has two ways and a 50% possibility', () => {
     const { total, possibilities } = computeFlames('John', 'Jane')
     expect(total).toBe(4)
-    expect(possibilities).toEqual({ ways: 2, counts: [2, 4] })
-    expect(countPossibilities(4, 'E')).toEqual({ ways: 2, counts: [2, 4] })
+    expect(possibilities).toEqual({ ways: 2, counts: [2, 4], percentage: 50 })
+    expect(countPossibilities(4, 'E')).toEqual({ ways: 2, counts: [2, 4], percentage: 50 })
   })
 
-  it('friends pair (total 3) has exactly one way: the count itself', () => {
+  it('friends pair (total 3) has one way and a 33% possibility', () => {
     const { total, possibilities } = computeFlames('Sara', 'Ari')
     expect(total).toBe(3)
-    expect(possibilities).toEqual({ ways: 1, counts: [3] })
-    expect(countPossibilities(3, 'F')).toEqual({ ways: 1, counts: [3] })
+    expect(possibilities).toEqual({ ways: 1, counts: [3], percentage: 33 })
+    expect(countPossibilities(3, 'F')).toEqual({ ways: 1, counts: [3], percentage: 33 })
   })
 
-  it('handles identical names (total 0) as a single way', () => {
+  it('handles identical names (total 0) as a single 100% possibility', () => {
     const { total, result, possibilities } = computeFlames('lia', 'lia')
     expect(total).toBe(0)
     expect(survivorForCount(0)).toBe(result)
     expect(possibilities.ways).toBe(1)
     expect(possibilities.counts).toEqual([0])
-    expect(countPossibilities(0, 'A').ways).toBe(1)
+    expect(possibilities.percentage).toBe(100)
+    expect(countPossibilities(0, 'A').percentage).toBe(100)
   })
 
   it('manual check: counts 1..30 map survivors consistently', () => {
@@ -165,5 +176,6 @@ describe('result possibilities', () => {
     }
     expect(possibilities.counts).toEqual(brute)
     expect(possibilities.ways).toBe(brute.length)
+    expect(possibilities.percentage).toBe(Math.round((brute.length / total) * 100))
   })
 })

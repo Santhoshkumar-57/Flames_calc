@@ -131,10 +131,16 @@ export function survivorForCount(total) {
 
 /**
  * Count how many step counts (from 1 up to the actual `total`, plus the
- * actual total itself when it is 0) would land on the same `result` letter.
+ * actual total itself when it is 0) would land on the same `result` letter,
+ * and derive an estimated possibility percentage from that count.
+ *
+ * The percentage is the share of all plausible step counts (1..total) that
+ * resolve to this exact result: `ways / max(1, total) * 100`. It is fully
+ * derived from the elimination logic, never random.
+ *
  * @param {number} total
  * @param {string} result
- * @returns {{ ways: number, counts: number[] }}
+ * @returns {{ ways: number, counts: number[], percentage: number }}
  */
 export function countPossibilities(total, result) {
   const counts = []
@@ -145,7 +151,9 @@ export function countPossibilities(total, result) {
   if (total <= 0 && !counts.includes(0) && survivorForCount(0) === result) {
     counts.unshift(0)
   }
-  return { ways: counts.length, counts }
+  const ways = counts.length
+  const percentage = Math.round((ways / Math.max(1, total)) * 100)
+  return { ways, counts, percentage }
 }
 
 /**
